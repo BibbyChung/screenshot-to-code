@@ -262,7 +262,23 @@ async def stream_code(websocket: WebSocket):
                 else:
                     claude_model = Llm.CLAUDE_3_5_SONNET_2024_06_20
 
-                if openai_api_key and anthropic_api_key:
+                if openai_api_key and anthropic_api_key and GEMINI_API_KEY:
+                    variant_models = [
+                        claude_model,
+                        Llm.GPT_4O_2024_11_20,
+                        Llm.GEMINI_2_0_FLASH_EXP
+                    ]
+                elif openai_api_key and GEMINI_API_KEY:
+                    variant_models = [
+                        Llm.GPT_4O_2024_11_20,
+                        Llm.GEMINI_2_0_FLASH_EXP,
+                    ]
+                elif anthropic_api_key and GEMINI_API_KEY:
+                    variant_models = [
+                        claude_model,
+                        Llm.GEMINI_2_0_FLASH_EXP,
+                    ]
+                elif openai_api_key and anthropic_api_key:
                     variant_models = [
                         claude_model,
                         Llm.GPT_4O_2024_11_20,
@@ -277,11 +293,16 @@ async def stream_code(websocket: WebSocket):
                         claude_model,
                         Llm.CLAUDE_3_5_SONNET_2024_06_20,
                     ]
+                elif GEMINI_API_KEY:
+                    variant_models = [
+                        Llm.GEMINI_2_0_FLASH_EXP,
+                        Llm.GEMINI_2_0_FLASH_EXP,
+                    ]
                 else:
                     await throw_error(
-                        "No OpenAI or Anthropic API key found. Please add the environment variable OPENAI_API_KEY or ANTHROPIC_API_KEY to backend/.env or in the settings dialog. If you add it to .env, make sure to restart the backend server."
+                        "No OpenAI, Anthropic, or Gemini API key found. Please add the environment variable OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY to backend/.env or in the settings dialog. If you add it to .env, make sure to restart the backend server."
                     )
-                    raise Exception("No OpenAI or Anthropic key")
+                    raise Exception("No API keys found")
 
                 tasks: List[Coroutine[Any, Any, Completion]] = []
                 for index, model in enumerate(variant_models):
