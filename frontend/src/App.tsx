@@ -189,10 +189,9 @@ function App() {
     // Merge settings with params
     const updatedParams = { ...params, ...settings };
 
-    // Create variants dynamically - start with 4 to handle most cases
-    // Backend will use however many it needs (typically 3)
+    // Create variants dynamically - now 2 variants
     const baseCommitObject = {
-      variants: Array(4).fill(null).map(() => ({ code: "" })),
+      variants: Array(2).fill(null).map(() => ({ code: "" })),
     };
 
     const commitInputObject =
